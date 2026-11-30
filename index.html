@@ -1,510 +1,913 @@
+```html
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baby Shower — Bebé de Leo y Miry</title>
-  <meta name="description" content="¡Acompáñanos a celebrar la dulce espera de nuestro bebé! Sábado 19 de diciembre de 2026 a partir de las 2:30 p. m." />
+  <title>Baby Shower | Leo &amp; Miryam</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- QRCode.js CDN para generación dinámica de QR -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Canvas Confetti CDN para celebración sutil al confirmar -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#F2ECE1',
+            sage: {
+              50: '#F4F7F4',
+              100: '#E3EBE3',
+              200: '#C6D7C7',
+              400: '#8AA68C',
+              600: '#5C7A5E',
+              800: '#3B523D',
+            },
+            mist: {
+              100: '#E6EEF2',
+              300: '#B5CCD9',
+              500: '#769BB0',
+              700: '#496D82',
+            },
+            gold: {
+              300: '#E5CE9A',
+              500: '#C59B47',
+              600: '#A67E30',
+            },
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
   <style>
-    :root {
-      --bg-cream: #faf7f2;
-      --bg-card: #ffffff;
-      --sage: #6b8778;
-      --sage-dark: #4f695b;
-      --sage-light: #e8efe9;
-      --sand: #d9c5a7;
-      --terracotta: #c87d55;
-      --text-main: #2c3531;
-      --text-muted: #64706b;
-      --shadow: 0 18px 40px -15px rgba(44, 53, 49, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
     body {
+      background-color: #FAF7F2;
+      color: #2D3730;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--bg-cream);
+      overflow-x: hidden;
+    }
+
+    /* Fondo sutil con textura radial cálida */
+    .bg-paper-pattern {
       background-image:
-        radial-gradient(circle at 12% 15%, rgba(107, 135, 120, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 88% 82%, rgba(200, 125, 85, 0.10) 0%, transparent 45%);
-      color: var(--text-main);
-      line-height: 1.6;
-      padding: 20px 14px 60px;
-      min-height: 100vh;
+        radial-gradient(circle at 15% 15%, rgba(197, 155, 71, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(138, 166, 140, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(118, 155, 176, 0.10) 0%, transparent 50%);
     }
 
-    .container {
-      max-width: 540px;
+    /* Animaciones suaves de flotación para estrellitas decorativas */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(6deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.55; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    .animate-float-delayed {
+      animation: floatSlow 6.5s ease-in-out 1.5s infinite;
+    }
+
+    .animate-twinkle {
+      animation: pulseGlow 3.5s ease-in-out infinite;
+    }
+
+    /* Contenedor QR limpio y centrado */
+    #qrcode-container img,
+    #qrcode-container canvas {
       margin: 0 auto;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border-radius: 28px;
-      padding: 36px 26px;
-      box-shadow: var(--shadow);
-      border: 1px solid rgba(217, 197, 167, 0.45);
-      margin-bottom: 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 6px;
-      background: linear-gradient(90deg, var(--sage), var(--sand), var(--terracotta));
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--sage-light);
-      color: var(--sage-dark);
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 7px 14px;
-      border-radius: 999px;
-      margin-bottom: 18px;
-    }
-
-    h1, h2 {
-      font-family: 'Cormorant Garamond', serif;
-      line-height: 1.15;
-    }
-
-    .hero {
-      text-align: center;
-    }
-
-    .hero h1 {
-      font-size: 2.55rem;
-      color: var(--text-main);
-      margin-bottom: 12px;
-    }
-
-    .hero p.lead {
-      color: var(--text-muted);
-      font-size: 1rem;
-      max-width: 420px;
-      margin: 0 auto 20px;
-    }
-
-    .mystery-pill {
-      display: inline-block;
-      background: #fff8f0;
-      border: 1px dashed var(--terracotta);
-      color: #8c4f2e;
-      padding: 10px 18px;
-      border-radius: 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      margin-bottom: 24px;
-    }
-
-    /* Countdown */
-    .countdown {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .time-box {
-      background: var(--bg-cream);
-      border: 1px solid rgba(107, 135, 120, 0.22);
-      border-radius: 16px;
-      padding: 12px 6px;
-      text-align: center;
-    }
-
-    .time-box span.num {
-      display: block;
-      font-family: 'Cormorant Garamond', serif;
-      font-size: 1.85rem;
-      font-weight: 700;
-      color: var(--sage-dark);
-      line-height: 1;
-    }
-
-    .time-box span.lbl {
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* Event Details */
-    .section-title {
-      font-size: 1.8rem;
-      text-align: center;
-      margin-bottom: 18px;
-      color: var(--text-main);
-    }
-
-    .details-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .detail-item {
-      background: var(--bg-cream);
-      padding: 14px;
-      border-radius: 16px;
-      text-align: center;
-    }
-
-    .detail-item .icon {
-      font-size: 1.35rem;
-      margin-bottom: 4px;
-      display: block;
-    }
-
-    .detail-item .label {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .detail-item .value {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--text-main);
-      margin-top: 2px;
-    }
-
-    /* QR & Map Section */
-    .location-box {
-      background: var(--sage-light);
-      border-radius: 22px;
-      padding: 22px 18px;
-      text-align: center;
-    }
-
-    .venue-name {
-      font-weight: 700;
-      font-size: 1.15rem;
-      color: var(--sage-dark);
-      margin-bottom: 4px;
-    }
-
-    .venue-coords {
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    .qr-wrapper {
-      background: #ffffff;
-      padding: 14px;
-      border-radius: 18px;
-      display: inline-block;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-      margin-bottom: 12px;
-    }
-
-    #qrcode img, #qrcode canvas {
-      display: block;
-      margin: 0 auto;
-    }
-
-    .qr-hint {
-      font-size: 0.82rem;
-      color: var(--sage-dark);
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-
-    .btn-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 13px 18px;
-      border-radius: 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-maps {
-      background: var(--sage-dark);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(79, 105, 91, 0.25);
-    }
-
-    .btn-waze {
-      background: #ffffff;
-      color: var(--sage-dark);
-      border: 1.5px solid var(--sage);
-    }
-
-    .btn-whatsapp {
-      background: #25d366;
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(37, 211, 102, 0.28);
-    }
-
-    .btn-secondary {
-      background: var(--bg-cream);
-      color: var(--text-main);
-      border: 1px solid rgba(107, 135, 120, 0.3);
-      font-size: 0.88rem;
-      padding: 10px 14px;
-    }
-
-    /* Name Guess Game */
-    .guess-form {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .input-field {
-      width: 100%;
-      padding: 12px 15px;
       border-radius: 12px;
-      border: 1.5px solid #dce2de;
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #fcfbf9;
-      color: var(--text-main);
+      display: block !important;
     }
 
-    .input-field:focus {
-      outline: none;
-      border-color: var(--sage);
-      background: #ffffff;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 10px;
-    }
-
-    @media (max-width: 400px) {
-      .hero h1 { font-size: 2.15rem; }
-      .details-grid { grid-template-columns: 1fr; }
+    /* Transiciones de modal y notificaciones */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(197, 155, 71, 0.25);
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Hero Card -->
-    <section class="card hero">
-      <div class="badge">✨ Dulce Espera ✨</div>
-      <h1>¡Un nuevo integrante está por llegar!</h1>
-      <p class="lead">
-        Con enorme alegría, <strong>Leo y Miry</strong> te invitamos a celebrar la próxima llegada de nuestro primogénito en una tarde llena de cariño y buenos deseos.
-      </p>
-      <div class="mystery-pill">
-        🤫 El nombre sigue siendo secreto… ¡por ahora!
-      </div>
+<body class="bg-paper-pattern min-h-screen antialiased selection:bg-sage-200 selection:text-sage-800">
 
-      <div class="countdown" id="countdown">
-        <div class="time-box"><span class="num" id="days">--</span><span class="lbl">Días</span></div>
-        <div class="time-box"><span class="num" id="hours">--</span><span class="lbl">Horas</span></div>
-        <div class="time-box"><span class="num" id="mins">--</span><span class="lbl">Min</span></div>
-        <div class="time-box"><span class="num" id="secs">--</span><span class="lbl">Seg</span></div>
+  <!-- Toast de mensajes (sin usar alert()) -->
+  <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4 w-[90%] max-w-md">
+    <div id="toast-content" class="bg-sage-800 text-cream px-4 py-3 rounded-2xl shadow-xl border border-gold-300/40 text-sm font-medium text-center flex items-center justify-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-text">Mensaje actualizado</span>
+    </div>
+  </div>
+
+  <!-- Botón discreto de configuración para anfitriones (Leo & Miryam) -->
+  <button
+    id="open-settings-btn"
+    type="button"
+    aria-label="Personalizar datos del evento"
+    title="Configurar ubicación, QR y WhatsApp"
+    class="fixed top-4 right-4 z-40 p-3 rounded-full bg-white/90 hover:bg-white text-sage-800 shadow-md border border-gold-300/50 transition-all duration-200 hover:scale-105 active:scale-95 flex items-center gap-1.5 text-xs font-semibold"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+    <span class="hidden sm:inline">Editar evento</span>
+  </button>
+
+  <!-- Contenedor principal centrado optimizado para móvil -->
+  <main class="max-w-xl mx-auto px-4 pt-8 pb-20 space-y-7 relative">
+
+    <!-- Elementos decorativos flotantes SVG -->
+    <div class="pointer-events-none select-none">
+      <svg class="w-7 h-7 text-gold-500/60 absolute top-6 left-5 animate-twinkle" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+      </svg>
+      <svg class="w-5 h-5 text-mist-500/60 absolute top-28 right-8 animate-float" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.4 7.4h7.6l-6.2 4.5 2.4 7.4-6.2-4.5-6.2 4.5 2.4-7.4-6.2-4.5h7.6z"/>
+      </svg>
+      <svg class="w-6 h-6 text-sage-400/50 absolute top-72 left-3 animate-float-delayed" viewBox="0 0 24 24" fill="currentColor">
+        <circle cx="12" cy="12" r="5"/>
+      </svg>
+    </div>
+
+    <!-- SECCIÓN 1: PORTADA / HERO -->
+    <section class="glass-card rounded-3xl p-7 sm:p-10 text-center shadow-lg relative overflow-hidden">
+      <!-- Borde interior decorativo dorado -->
+      <div class="border border-gold-300/40 rounded-2xl p-5 sm:p-7 space-y-5">
+
+        <!-- Emblema ilustración bebé / luna y estrellas en SVG -->
+        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-sage-100 via-mist-100 to-sand flex items-center justify-center shadow-inner border border-gold-300/50 animate-float">
+          <svg class="w-11 h-11 text-sage-800" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Media luna cálida -->
+            <path d="M40 12C30.6 14.3 24 22.8 24 33C24 44.6 33.4 54 45 54C47.8 54 50.4 53.4 52.8 52.4C48.8 56.5 43.2 59 37 59C24.8 59 15 49.2 15 37C15 24.8 24.8 15 37 15C38 15 39 15.1 40 15.2V12Z" fill="#C59B47" fill-opacity="0.28" stroke="#A67E30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Nube suave -->
+            <path d="M22 44H44C47.3 44 50 41.3 50 38C50 34.9 47.6 32.3 44.6 32C43.7 27.4 39.7 24 35 24C30.8 24 27.2 26.7 25.9 30.5C25.3 30.2 24.7 30 24 30C20.7 30 18 32.7 18 36C18 39.3 20.7 42 24 42" fill="#E6EEF2" stroke="#496D82" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Estrellita colgante -->
+            <path d="M45 16L46.3 19.5L50 19.8L47.2 22.2L48 25.8L45 23.9L42 25.8L42.8 22.2L40 19.8L43.7 19.5L45 16Z" fill="#C59B47"/>
+          </svg>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="uppercase tracking-[0.25em] text-xs font-semibold text-sage-600">
+            Dulce Espera • Baby Shower
+          </p>
+          <h1 class="font-serif text-4xl sm:text-5xl font-bold text-sage-800 leading-tight">
+            ¡Un pequeño milagro viene en camino!
+          </h1>
+        </div>
+
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-md mx-auto">
+          Con el corazón lleno de ilusión, <span class="font-semibold text-sage-800">Leo y Miryam</span> te invitan a celebrar la próxima llegada de su primer bebé.
+        </p>
+
+        <!-- Etiqueta de misterio del nombre -->
+        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-mist-100/90 border border-mist-300/60 text-mist-700 text-xs sm:text-sm font-medium shadow-sm">
+          <span>🤫</span>
+          <span>¡El nombre sigue siendo secreto… por ahora!</span>
+        </div>
+
+        <!-- Separador ornamental -->
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <span class="h-px w-12 bg-gold-300"></span>
+          <span class="text-gold-500 text-sm">✦</span>
+          <span class="h-px w-12 bg-gold-300"></span>
+        </div>
+
+        <!-- Fecha y Hora destacadas -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-sage-50/90 border border-sage-200/80 rounded-2xl p-3.5">
+            <p class="text-[11px] uppercase tracking-wider text-sage-600 font-semibold">¿Cuándo?</p>
+            <p class="font-serif text-xl sm:text-2xl font-bold text-sage-800 mt-0.5">Sábado 19 de Diciembre</p>
+            <p class="text-xs text-slate-500">2026</p>
+          </div>
+          <div class="bg-mist-100/70 border border-mist-300/60 rounded-2xl p-3.5">
+            <p class="text-[11px] uppercase tracking-wider text-mist-700 font-semibold">¿A qué hora?</p>
+            <p class="font-serif text-xl sm:text-2xl font-bold text-mist-700 mt-0.5">A partir de las 2:30 p. m.</p>
+            <p class="text-xs text-slate-500">Te esperamos puntual</p>
+          </div>
+        </div>
+
+        <!-- Botón Agregar al Calendario (.ics) -->
+        <div class="pt-1">
+          <button
+            id="download-ics-btn"
+            type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-sand text-sage-800 border border-gold-300 text-xs sm:text-sm font-semibold shadow-sm transition-all duration-200 active:scale-95"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gold-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>Agendar en mi calendario</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- Date & Location Card -->
-    <section class="card">
-      <h2 class="section-title">¿Cuándo y dónde?</h2>
-      <div class="details-grid">
-        <div class="detail-item">
-          <span class="icon">📅</span>
-          <div class="label">Fecha</div>
-          <div class="value">Sábado 19 de diciembre</div>
-        </div>
-        <div class="detail-item">
-          <span class="icon">🕝</span>
-          <div class="label">Hora</div>
-          <div class="value">A partir de las 2:30 p. m.</div>
-        </div>
+    <!-- SECCIÓN 2: CUENTA REGRESIVA EN TIEMPO REAL -->
+    <section class="glass-card rounded-3xl p-6 text-center shadow-md space-y-4">
+      <div class="space-y-1">
+        <p class="uppercase tracking-[0.2em] text-[11px] font-semibold text-gold-600">Cuenta regresiva</p>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-sage-800">Falta muy poco para celebrar</h2>
       </div>
 
-      <div class="location-box">
-        <div class="venue-name">📍 Casa de Leonardo y Miry</div>
-        <div class="venue-coords">Coordenadas: 19.5511256, -99.1343768</div>
-
-        <div class="qr-wrapper">
-          <div id="qrcode"></div>
+      <div id="countdown-grid" class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto">
+        <div class="bg-white rounded-2xl p-3 border border-sage-200 shadow-sm">
+          <span id="cd-days" class="block font-serif text-2xl sm:text-4xl font-bold text-sage-800">00</span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Días</span>
         </div>
-        <div class="qr-hint">Escanea el código QR para abrir la ruta en tu celular</div>
-
-        <div class="btn-group">
-          <a class="btn btn-maps" href="https://www.google.com/maps/search/?api=1&query=19.5511256,-99.1343768" target="_blank" rel="noopener">
-            🗺️ Abrir en Google Maps
-          </a>
-          <a class="btn btn-waze" href="https://waze.com/ul?ll=19.5511256,-99.1343768&navigate=yes" target="_blank" rel="noopener">
-            🚗 Abrir en Waze
-          </a>
-          <button class="btn btn-secondary" type="button" onclick="downloadQR()">
-            ⬇️ Descargar código QR en PNG
-          </button>
-          <button class="btn btn-secondary" type="button" onclick="downloadICS()">
-            📆 Guardar fecha en mi calendario
-          </button>
+        <div class="bg-white rounded-2xl p-3 border border-sage-200 shadow-sm">
+          <span id="cd-hours" class="block font-serif text-2xl sm:text-4xl font-bold text-mist-700">00</span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Horas</span>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-sage-200 shadow-sm">
+          <span id="cd-mins" class="block font-serif text-2xl sm:text-4xl font-bold text-sage-800">00</span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Min</span>
+        </div>
+        <div class="bg-white rounded-2xl p-3 border border-sage-200 shadow-sm">
+          <span id="cd-secs" class="block font-serif text-2xl sm:text-4xl font-bold text-gold-600">00</span>
+          <span class="text-[11px] uppercase tracking-wider text-slate-500 font-medium">Seg</span>
         </div>
       </div>
     </section>
 
-    <!-- Name Betting & RSVP Card -->
-    <section class="card">
-      <h2 class="section-title">¿Te atreves a adivinar su nombre?</h2>
-      <p style="text-align:center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
-        Confirma tu asistencia por WhatsApp y dinos cuál crees que será el nombre de nuestro bebé.
-      </p>
+    <!-- SECCIÓN 3: UBICACIÓN CON QR INTELIGENTE + GOOGLE MAPS Y WAZE -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 text-center shadow-md space-y-5">
+      <div class="space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold">
+          📍 Punto de encuentro
+        </span>
+        <h2 class="font-serif text-3xl font-bold text-sage-800">¿Cómo llegar?</h2>
+        <p id="display-venue-name" class="font-semibold text-base sm:text-lg text-slate-800">
+          Salón Jardín Los Laureles
+        </p>
+        <p id="display-venue-address" class="text-xs sm:text-sm text-slate-600 max-w-sm mx-auto">
+          Ciudad de México (Escanea el QR o elige tu app de navegación favorita)
+        </p>
+      </div>
 
-      <form class="guess-form" onsubmit="sendRSVP(event)">
-        <input class="input-field" type="text" id="guestName" placeholder="Tu nombre (ej. Familia Pérez)" required />
-        <input class="input-field" type="text" id="nameGuess" placeholder="Tu apuesta de nombre para el bebé (opcional)" />
-        <button class="btn btn-whatsapp" type="submit">
-          💬 Confirmar asistencia por WhatsApp
+      <!-- Tarjeta del Código QR dinámico -->
+      <div class="bg-white rounded-3xl p-5 max-w-xs mx-auto border-2 border-dashed border-gold-300 shadow-inner space-y-3">
+        <div id="qrcode-container" class="flex items-center justify-center min-h-[180px]"></div>
+        <p class="text-[11px] text-slate-500 leading-snug">
+          Escanea con la cámara de tu celular para abrir la ruta al instante
+        </p>
+        <button
+          id="download-qr-btn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-sage-700 hover:text-sage-900 bg-sage-50 hover:bg-sage-100 px-3.5 py-2 rounded-full border border-sage-200 transition"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Descargar QR en PNG</span>
+        </button>
+      </div>
+
+      <!-- Botones directos a Google Maps y Waze -->
+      <div class="space-y-2.5 pt-1">
+        <p class="text-xs font-medium text-slate-500">¿Ya estás viendo la invitación en tu celular? Toca aquí:</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a
+            id="btn-google-maps"
+            href="https://maps.google.com/?q=19.4326,-99.1332"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-sage-600 hover:bg-sage-800 text-white font-semibold text-sm shadow-md transition-all duration-200 active:scale-95"
+          >
+            <!-- Ícono pin de mapa -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Abrir en Google Maps</span>
+          </a>
+
+          <a
+            id="btn-waze"
+            href="https://waze.com/ul?ll=19.4326,-99.1332&navigate=yes"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center justify-center gap-2.5 px-5 py-3.5 rounded-2xl bg-mist-700 hover:bg-mist-500 text-white font-semibold text-sm shadow-md transition-all duration-200 active:scale-95"
+          >
+            <!-- Ícono navegación Waze -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+            </svg>
+            <span>Abrir en Waze</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: JUEGO INTERACTIVO DE PISTAS Y APUESTA DEL NOMBRE SECRETO -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-md space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-mist-100 text-mist-700 text-xs font-semibold">
+          🎲 Dinámica interactiva
+        </span>
+        <h2 class="font-serif text-3xl font-bold text-sage-800">Pistas del Bebé Secreto</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Toca cada tarjeta para descubrir una pista y deja tu apuesta sobre cómo se llamará.
+        </p>
+      </div>
+
+      <!-- 3 Tarjetas de pistas revelables al tocar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onclick="toggleClue(this, '✨ Empieza con vocal y tiene 4 letras llenas de luz.')"
+          class="clue-card bg-white hover:bg-sage-50 border border-sage-200 rounded-2xl p-4 text-center shadow-sm transition-all duration-200 active:scale-95 space-y-1.5"
+        >
+          <span class="text-2xl block">✉️</span>
+          <span class="font-semibold text-xs text-sage-800 block">Pista #1</span>
+          <span class="clue-text text-xs text-slate-500 block">Toca para abrir</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleClue(this, '💙 Es nuestro primogénito y ya tiene listos sus primeros zapatitos.')"
+          class="clue-card bg-white hover:bg-mist-100/50 border border-mist-300/70 rounded-2xl p-4 text-center shadow-sm transition-all duration-200 active:scale-95 space-y-1.5"
+        >
+          <span class="text-2xl block">🧸</span>
+          <span class="font-semibold text-xs text-mist-700 block">Pista #2</span>
+          <span class="clue-text text-xs text-slate-500 block">Toca para abrir</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="toggleClue(this, '🌟 Su nombre significa «salvación / regalo de Dios» y lo revelaremos muy pronto.')"
+          class="clue-card bg-white hover:bg-sand/70 border border-gold-300/80 rounded-2xl p-4 text-center shadow-sm transition-all duration-200 active:scale-95 space-y-1.5"
+        >
+          <span class="text-2xl block">🔮</span>
+          <span class="font-semibold text-xs text-gold-600 block">Pista #3</span>
+          <span class="clue-text text-xs text-slate-500 block">Toca para abrir</span>
+        </button>
+      </div>
+
+      <!-- Formulario de apuesta de nombre y deseo -->
+      <form id="guess-form" class="bg-sage-50/80 border border-sage-200/80 rounded-2xl p-4 sm:p-5 space-y-3">
+        <p class="text-xs font-semibold text-sage-800">¿Cuál crees que será su nombre? ¡Haz tu apuesta!</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input
+            id="guess-author"
+            type="text"
+            required
+            placeholder="Tu nombre (ej. Tía Ana)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+          />
+          <input
+            id="guess-name"
+            type="text"
+            required
+            placeholder="Tu apuesta de nombre..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+          />
+        </div>
+        <input
+          id="guess-wish"
+          type="text"
+          placeholder="Un deseo bonito para el bebé y los papás (opcional)"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+        />
+        <button
+          type="submit"
+          class="w-full py-2.5 px-4 rounded-xl bg-sage-800 hover:bg-sage-600 text-white text-xs sm:text-sm font-semibold transition active:scale-95"
+        >
+          Guardar mi apuesta y buenos deseos ✨
+        </button>
+      </form>
+
+      <!-- Muro de apuestas guardadas localmente -->
+      <div id="wishes-wall" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- SECCIÓN 5: CONFIRMACIÓN DE ASISTENCIA (RSVP POR WHATSAPP) -->
+    <section class="glass-card rounded-3xl p-6 sm:p-8 shadow-lg space-y-5 border-2 border-gold-300/60">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full bg-gold-300/30 text-gold-600 text-xs font-semibold">
+          💌 Confirma tu lugar
+        </span>
+        <h2 class="font-serif text-3xl font-bold text-sage-800">¿Nos acompañas?</h2>
+        <p class="text-xs sm:text-sm text-slate-600">
+          Por favor confírmanos tu asistencia para preparar todo con mucho cariño.
+        </p>
+      </div>
+
+      <form id="rsvp-form" class="space-y-4">
+        <div>
+          <label for="rsvp-guest-name" class="block text-xs font-semibold text-sage-800 mb-1">
+            Tu nombre completo o familia
+          </label>
+          <input
+            id="rsvp-guest-name"
+            type="text"
+            required
+            placeholder="Ej. Familia Pérez / Carlos Mendoza"
+            class="w-full px-4 py-3 rounded-2xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+          />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="rsvp-status" class="block text-xs font-semibold text-sage-800 mb-1">
+              Asistencia
+            </label>
+            <select
+              id="rsvp-status"
+              class="w-full px-3.5 py-3 rounded-2xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+            >
+              <option value="¡Sí, ahí estaremos! 🎉">¡Sí, ahí estaremos!</option>
+              <option value="No podré asistir 😢">No podré asistir</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="rsvp-count" class="block text-xs font-semibold text-sage-800 mb-1">
+              Personas (incluyéndote)
+            </label>
+            <select
+              id="rsvp-count"
+              class="w-full px-3.5 py-3 rounded-2xl bg-white border border-sage-200 text-sm focus:outline-none focus:ring-2 focus:ring-sage-400"
+            >
+              <option value="1 persona">1 persona</option>
+              <option value="2 personas" selected>2 personas</option>
+              <option value="3 personas">3 personas</option>
+              <option value="4 personas">4 personas</option>
+              <option value="5 personas">5 personas</option>
+            </select>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full flex items-center justify-center gap-2.5 py-4 px-6 rounded-2xl bg-gradient-to-r from-sage-600 to-sage-800 hover:from-sage-800 hover:to-sage-600 text-white font-bold text-sm sm:text-base shadow-lg transition-all duration-200 active:scale-95"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span>Confirmar por WhatsApp</span>
         </button>
       </form>
     </section>
 
-    <footer class="footer">
-      Con todo nuestro cariño, <strong>Leo &amp; Miry</strong> 💛<br />
-      ¡Tu presencia es nuestro mejor regalo!
+    <!-- PIE DE PÁGINA -->
+    <footer class="text-center space-y-2 pt-2 text-xs text-slate-500">
+      <p class="font-serif italic text-base text-sage-800">
+        «El amor más grande comienza con los pasos más pequeños»
+      </p>
+      <p>Con cariño, Leo &amp; Miryam • 19 de Diciembre de 2026</p>
     </footer>
+  </main>
+
+  <!-- MODAL DE PERSONALIZACIÓN RÁPIDA PARA LEO Y MIRYAM -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-cream rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold-300 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-sage-200 pb-3">
+        <div>
+          <h3 class="font-serif text-2xl font-bold text-sage-800">Personalizar Invitación</h3>
+          <p class="text-xs text-slate-500">Actualiza la ubicación, QR y WhatsApp al instante</p>
+        </div>
+        <button id="close-settings-btn" type="button" class="p-2 rounded-full hover:bg-sand text-slate-600">
+          ✕
+        </button>
+      </div>
+
+      <form id="settings-form" class="space-y-3.5 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Nombre del Salón o Lugar</label>
+          <input id="cfg-venue" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Dirección o referencia corta</label>
+          <input id="cfg-address" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200" />
+        </div>
+
+        <div class="bg-sage-50 p-3.5 rounded-2xl border border-sage-200 space-y-2.5">
+          <p class="text-xs font-bold text-sage-800">📍 Coordenadas (Genera Maps, Waze y QR automático)</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">Latitud</label>
+              <input id="cfg-lat" type="text" placeholder="19.4326" class="w-full px-3 py-2 rounded-xl bg-white border border-sage-200 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-slate-600 mb-0.5">Longitud</label>
+              <input id="cfg-lng" type="text" placeholder="-99.1332" class="w-full px-3 py-2 rounded-xl bg-white border border-sage-200 text-xs" />
+            </div>
+          </div>
+          <button
+            id="apply-coords-btn"
+            type="button"
+            class="w-full py-2 px-3 rounded-xl bg-mist-700 hover:bg-mist-500 text-white text-xs font-semibold transition"
+          >
+            Auto-generar enlaces Maps y Waze desde coordenadas
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Enlace directo Google Maps (y destino del QR)</label>
+          <input id="cfg-maps-url" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200 text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Enlace directo Waze</label>
+          <input id="cfg-waze-url" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200 text-xs" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-sage-800 mb-1">Teléfono WhatsApp para confirmaciones (con lada 52)</label>
+          <input id="cfg-whatsapp" type="tel" placeholder="525512345678" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage-200" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button
+            type="submit"
+            class="flex-1 py-3 px-4 rounded-xl bg-sage-800 hover:bg-sage-600 text-white font-semibold text-sm transition"
+          >
+            Guardar cambios y actualizar QR
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
-    const LAT = "19.5511256";
-    const LNG = "-99.1343768";
-    const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${LAT},${LNG}`;
-    const WHATSAPP_NUMBER = "525562115415";
+    /**
+     * Configuración inicial por defecto del evento.
+     * Se persiste en localStorage para que Leo y Miryam puedan editarla fácilmente.
+     */
+    const DEFAULT_CONFIG = {
+      venueName: 'Salón Jardín Los Laureles',
+      venueAddress: 'Ciudad de México • Escanea el QR o toca Maps / Waze para llegar',
+      lat: '19.4326',
+      lng: '-99.1332',
+      mapsUrl: 'https://maps.google.com/?q=19.4326,-99.1332',
+      wazeUrl: 'https://waze.com/ul?ll=19.4326,-99.1332&navigate=yes',
+      whatsappNumber: '525500000000',
+    };
 
-    // Generate QR Code pointing to Google Maps coordinates
-    const qrContainer = document.getElementById("qrcode");
-    new QRCode(qrContainer, {
-      text: MAPS_URL,
-      width: 180,
-      height: 180,
-      colorDark: "#2c3531",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.H
-    });
+    let eventConfig = loadConfig();
+    let qrInstance = null;
 
-    // Countdown to Dec 19, 2026 14:30:00 (CDMX UTC-6)
-    const eventDate = new Date("2026-12-19T14:30:00-06:00").getTime();
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem('baby_shower_leo_miryam_cfg');
+        return saved ? { ...DEFAULT_CONFIG, ...JSON.parse(saved) } : { ...DEFAULT_CONFIG };
+      } catch (e) {
+        return { ...DEFAULT_CONFIG };
+      }
+    }
 
-    function updateCountdown() {
-      const now = Date.now();
-      const diff = eventDate - now;
+    function saveConfig(newCfg) {
+      eventConfig = { ...newCfg };
+      try {
+        localStorage.setItem('baby_shower_leo_miryam_cfg', JSON.stringify(eventConfig));
+      } catch (e) {
+        console.warn('No se pudo guardar en localStorage:', e);
+      }
+      renderEventConfig();
+    }
 
-      if (diff <= 0) {
-        document.getElementById("days").textContent = "0";
-        document.getElementById("hours").textContent = "0";
-        document.getElementById("mins").textContent = "0";
-        document.getElementById("secs").textContent = "0";
+    /**
+     * Muestra un banner flotante discreto (reemplaza cualquier alert()).
+     */
+    function showToast(text, icon = '✨') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      banner.classList.remove('opacity-0', 'translate-y-4');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-4');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    /**
+     * Actualiza textos de ubicación, enlaces de Maps/Waze y regenera el Código QR.
+     */
+    function renderEventConfig() {
+      document.getElementById('display-venue-name').textContent = eventConfig.venueName;
+      document.getElementById('display-venue-address').textContent = eventConfig.venueAddress;
+
+      const mapsBtn = document.getElementById('btn-google-maps');
+      const wazeBtn = document.getElementById('btn-waze');
+      mapsBtn.href = eventConfig.mapsUrl;
+      wazeBtn.href = eventConfig.wazeUrl;
+
+      // Generar código QR limpio apuntando a la ubicación
+      const qrContainer = document.getElementById('qrcode-container');
+      qrContainer.innerHTML = '';
+      try {
+        qrInstance = new QRCode(qrContainer, {
+          text: eventConfig.mapsUrl,
+          width: 180,
+          height: 180,
+          colorDark: '#3B523D',
+          colorLight: '#FFFFFF',
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+      } catch (err) {
+        qrContainer.innerHTML = '<p class="text-xs text-red-600">No se pudo generar el QR</p>';
+      }
+    }
+
+    /**
+     * Cuenta regresiva hacia el Sábado 19 de diciembre de 2026 a las 14:30 hrs (hora CDMX -06:00).
+     */
+    function startCountdown() {
+      const targetDate = new Date('2026-12-19T14:30:00-06:00').getTime();
+
+      function updateTimer() {
+        const now = Date.now();
+        const diff = targetDate - now;
+
+        if (diff <= 0) {
+          document.getElementById('cd-days').textContent = '00';
+          document.getElementById('cd-hours').textContent = '00';
+          document.getElementById('cd-mins').textContent = '00';
+          document.getElementById('cd-secs').textContent = '00';
+          return;
+        }
+
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / 1000 / 60) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
+
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }
+
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    /**
+     * Revela las pistas interactivas sin mostrar jamás el nombre secreto.
+     */
+    function toggleClue(buttonEl, clueText) {
+      const textSpan = buttonEl.querySelector('.clue-text');
+      const isRevealed = buttonEl.dataset.revealed === 'true';
+
+      if (!isRevealed) {
+        textSpan.textContent = clueText;
+        textSpan.classList.remove('text-slate-500');
+        textSpan.classList.add('text-sage-800', 'font-medium');
+        buttonEl.classList.add('ring-2', 'ring-gold-300', 'bg-cream');
+        buttonEl.dataset.revealed = 'true';
+      } else {
+        textSpan.textContent = 'Toca para abrir';
+        textSpan.classList.add('text-slate-500');
+        textSpan.classList.remove('text-sage-800', 'font-medium');
+        buttonEl.classList.remove('ring-2', 'ring-gold-300', 'bg-cream');
+        buttonEl.dataset.revealed = 'false';
+      }
+    }
+
+    /**
+     * Muro local de apuestas de nombre y deseos.
+     */
+    function renderWishes() {
+      const wall = document.getElementById('wishes-wall');
+      let wishes = [];
+      try {
+        wishes = JSON.parse(localStorage.getItem('baby_shower_wishes') || '[]');
+      } catch (e) {
+        wishes = [];
+      }
+
+      if (wishes.length === 0) {
+        wall.innerHTML = '';
         return;
       }
 
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const m = Math.floor((diff / 1000 / 60) % 60);
-      const s = Math.floor((diff / 1000) % 60);
-
-      document.getElementById("days").textContent = d;
-      document.getElementById("hours").textContent = String(h).padStart(2, "0");
-      document.getElementById("mins").textContent = String(m).padStart(2, "0");
-      document.getElementById("secs").textContent = String(s).padStart(2, "0");
+      wall.innerHTML = wishes
+        .map(
+          (item) => `
+          <div class="bg-white/90 border border-sage-200/80 rounded-xl p-3 text-xs flex items-start justify-between gap-2 shadow-sm">
+            <div>
+              <p class="font-bold text-sage-800">${escapeHtml(item.author)} apuesta por: <span class="text-mist-700 underline decoration-gold-300">${escapeHtml(item.guess)}</span></p>
+              ${item.wish ? `<p class="text-slate-600 mt-0.5 italic">“${escapeHtml(item.wish)}”</p>` : ''}
+            </div>
+            <span class="text-gold-500">★</span>
+          </div>
+        `
+        )
+        .join('');
     }
 
-    updateCountdown();
-    setInterval(updateCountdown, 1000);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-    // Download QR as PNG
-    function downloadQR() {
-      const canvas = qrContainer.querySelector("canvas");
-      const img = qrContainer.querySelector("img");
-      const link = document.createElement("a");
-      link.download = "QR_Baby_Shower_Leo_y_Miry.png";
+    /**
+     * Descarga el Código QR como archivo PNG listo para imprimir o compartir.
+     */
+    function downloadQRCode() {
+      const container = document.getElementById('qrcode-container');
+      const canvas = container.querySelector('canvas');
+      const img = container.querySelector('img');
+
+      let dataUrl = '';
       if (canvas) {
-        link.href = canvas.toDataURL("image/png");
-      } else if (img) {
-        link.href = img.src;
+        dataUrl = canvas.toDataURL('image/png');
+      } else if (img && img.src) {
+        dataUrl = img.src;
       }
+
+      if (!dataUrl) {
+        showToast('Espera un segundo mientras se genera el QR', '⏳');
+        return;
+      }
+
+      const link = document.createElement('a');
+      link.download = 'QR-Ubicacion-Baby-Shower.png';
+      link.href = dataUrl;
+      document.body.appendChild(link);
       link.click();
+      document.body.removeChild(link);
+      showToast('Código QR descargado en PNG', '📲');
     }
 
-    // Download Calendar .ics file
-    function downloadICS() {
+    /**
+     * Genera y descarga un archivo .ics para guardar el evento en el calendario.
+     */
+    function downloadCalendarFile() {
       const icsContent = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Baby Shower Leo y Miry//ES",
-        "BEGIN:VEVENT",
-        "DTSTART:20261219T203000Z",
-        "DTEND:20261220T023000Z",
-        "SUMMARY:Baby Shower - Bebé de Leo y Miry",
-        "LOCATION:Casa de Leonardo y Miry (19.5511256, -99.1343768)",
-        "DESCRIPTION:¡Acompáñanos a celebrar la dulce espera de nuestro bebé! Google Maps: https://www.google.com/maps/search/?api=1&query=19.5511256,-99.1343768",
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Baby Shower Leo y Miryam//ES',
+        'BEGIN:VEVENT',
+        'UID:babyshower-leo-miryam-20261219@invitacion.mx',
+        'DTSTAMP:20261129T180000Z',
+        'DTSTART:20261219T203000Z',
+        'DTEND:20261220T013000Z',
+        'SUMMARY:Baby Shower - Bebé de Leo y Miryam',
+        `DESCRIPTION:¡Acompáñanos a celebrar la llegada de nuestro primer bebé! Ubicación: ${eventConfig.mapsUrl}`,
+        `LOCATION:${eventConfig.venueName} - ${eventConfig.venueAddress}`,
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
 
-      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Baby_Shower_Leo_y_Miry.ics";
-      a.click();
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'Baby-Shower-Leo-y-Miryam.ics');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
       URL.revokeObjectURL(url);
+      showToast('Evento listo para guardar en tu calendario', '📅');
     }
 
-    // Send RSVP via WhatsApp
-    function sendRSVP(e) {
-      e.preventDefault();
-      const guest = document.getElementById("guestName").value.trim();
-      const guess = document.getElementById("nameGuess").value.trim();
-      let msg = `¡Hola Leo y Miry! Soy *${guest}* y confirmo con mucho gusto mi asistencia al Baby Shower el sábado 19 de diciembre a las 2:30 p. m. 🎉👶`;
-      if (guess) {
-        msg += `\n\nMi apuesta para el nombre secreto del bebé es: *${guess}* 🤫✨`;
-      }
-      const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(waUrl, "_blank", "noopener");
-    }
+    // Inicialización al cargar la ventana
+    window.addEventListener('DOMContentLoaded', () => {
+      renderEventConfig();
+      startCountdown();
+      renderWishes();
+
+      // Descargar QR PNG
+      document.getElementById('download-qr-btn').addEventListener('click', downloadQRCode);
+
+      // Descargar .ics Calendario
+      document.getElementById('download-ics-btn').addEventListener('click', downloadCalendarFile);
+
+      // Guardar apuesta de nombre
+      document.getElementById('guess-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const author = document.getElementById('guess-author').value.trim();
+        const guess = document.getElementById('guess-name').value.trim();
+        const wish = document.getElementById('guess-wish').value.trim();
+        if (!author || !guess) return;
+
+        let wishes = [];
+        try {
+          wishes = JSON.parse(localStorage.getItem('baby_shower_wishes') || '[]');
+        } catch (err) {
+          wishes = [];
+        }
+        wishes.unshift({ author, guess, wish });
+        localStorage.setItem('baby_shower_wishes', JSON.stringify(wishes));
+
+        e.target.reset();
+        renderWishes();
+        showToast('¡Apuesta registrada! Lo descubriremos pronto', '🎉');
+      });
+
+      // Enviar confirmación RSVP por WhatsApp
+      document.getElementById('rsvp-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const guestName = document.getElementById('rsvp-guest-name').value.trim();
+        const status = document.getElementById('rsvp-status').value;
+        const count = document.getElementById('rsvp-count').value;
+
+        if (!guestName) return;
+
+        if (typeof confetti === 'function' && status.includes('Sí')) {
+          confetti({
+            particleCount: 65,
+            spread: 60,
+            origin: { y: 0.75 },
+            colors: ['#8AA68C', '#769BB0', '#C59B47', '#E3EBE3'],
+          });
+        }
+
+        const cleanPhone = (eventConfig.whatsappNumber || '').replace(/\D/g, '');
+        const message = `¡Hola Leo y Miryam! Soy *${guestName}*. Confirmo mi respuesta para el Baby Shower del sábado 19 de diciembre (2:30 p. m.): *${status}* (${count}). ¡Qué emoción! 🍼✨`;
+        const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
+
+        showToast('Abriendo WhatsApp para enviar tu confirmación...', '💬');
+        setTimeout(() => {
+          window.open(waUrl, '_blank', 'noopener,noreferrer');
+        }, 550);
+      });
+
+      // Modal de configuración para Leo & Miryam
+      const modal = document.getElementById('settings-modal');
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        document.getElementById('cfg-venue').value = eventConfig.venueName;
+        document.getElementById('cfg-address').value = eventConfig.venueAddress;
+        document.getElementById('cfg-lat').value = eventConfig.lat;
+        document.getElementById('cfg-lng').value = eventConfig.lng;
+        document.getElementById('cfg-maps-url').value = eventConfig.mapsUrl;
+        document.getElementById('cfg-waze-url').value = eventConfig.wazeUrl;
+        document.getElementById('cfg-whatsapp').value = eventConfig.whatsappNumber;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('apply-coords-btn').addEventListener('click', () => {
+        const lat = document.getElementById('cfg-lat').value.trim();
+        const lng = document.getElementById('cfg-lng').value.trim();
+        if (!lat || !lng) {
+          showToast('Ingresa latitud y longitud válidas', '⚠️');
+          return;
+        }
+        document.getElementById('cfg-maps-url').value = `https://maps.google.com/?q=${lat},${lng}`;
+        document.getElementById('cfg-waze-url').value = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+        showToast('Enlaces de Google Maps y Waze generados', '📍');
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveConfig({
+          venueName: document.getElementById('cfg-venue').value.trim() || DEFAULT_CONFIG.venueName,
+          venueAddress: document.getElementById('cfg-address').value.trim() || DEFAULT_CONFIG.venueAddress,
+          lat: document.getElementById('cfg-lat').value.trim() || DEFAULT_CONFIG.lat,
+          lng: document.getElementById('cfg-lng').value.trim() || DEFAULT_CONFIG.lng,
+          mapsUrl: document.getElementById('cfg-maps-url').value.trim() || DEFAULT_CONFIG.mapsUrl,
+          wazeUrl: document.getElementById('cfg-waze-url').value.trim() || DEFAULT_CONFIG.wazeUrl,
+          whatsappNumber: document.getElementById('cfg-whatsapp').value.trim() || DEFAULT_CONFIG.whatsappNumber,
+        });
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('Invitación y código QR actualizados', '✅');
+      });
+    });
   </script>
 </body>
 </html>
+```
