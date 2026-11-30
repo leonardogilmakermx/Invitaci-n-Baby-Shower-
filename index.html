@@ -283,13 +283,69 @@
       padding: 10px 14px;
     }
 
+    .clues-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .clue-card {
+      background: var(--bg-cream);
+      border: 1px solid rgba(217, 197, 167, 0.6);
+      border-radius: 16px;
+      padding: 14px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      user-select: none;
+    }
+
+    .clue-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .clue-card.revealed {
+      background: #fff8f0;
+      border-color: var(--terracotta);
+    }
+
+    .clue-card .clue-icon {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .clue-card .clue-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .clue-card .clue-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--sage-dark);
+      margin-top: 4px;
+    }
+
     .guess-form {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
-    .input-field {
+    .field-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .input-field, .select-field, .textarea-field {
       width: 100%;
       padding: 12px 15px;
       border-radius: 12px;
@@ -300,10 +356,60 @@
       color: var(--text-main);
     }
 
-    .input-field:focus {
+    .input-field:focus, .select-field:focus, .textarea-field:focus {
       outline: none;
       border-color: var(--sage);
       background: #ffffff;
+    }
+
+    .textarea-field {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .guesses-wall {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed rgba(107, 135, 120, 0.3);
+    }
+
+    .guesses-wall h3 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .guess-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .chip {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .gift-note {
+      text-align: center;
+      background: #fff8f0;
+      border: 1px solid rgba(200, 125, 85, 0.25);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .gift-note p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
     }
 
     .footer {
@@ -313,9 +419,10 @@
       margin-top: 10px;
     }
 
-    @media (max-width: 400px) {
+    @media (max-width: 420px) {
       .hero h1 { font-size: 2.15rem; }
       .details-grid { grid-template-columns: 1fr; }
+      .clues-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -356,7 +463,7 @@
 
       <div class="location-box">
         <div class="venue-name">📍 Casa de Leonardo y Miry</div>
-        <div class="venue-coords">Ubicación: 19.5511256, -99.1343768</div>
+        <div class="venue-coords">Coordenadas: 19.5511256, -99.1343768</div>
 
         <div class="qr-wrapper">
           <div id="qrcode"></div>
@@ -381,23 +488,86 @@
     </section>
 
     <section class="card">
-      <h2 class="section-title">¿Te atreves a adivinar su nombre?</h2>
-      <p style="text-align:center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 16px;">
-        Confirma tu asistencia por WhatsApp y dinos cuál crees que será el nombre de nuestro bebé.
+      <h2 class="section-title">Pistas del nombre secreto</h2>
+      <p style="text-align:center; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 16px;">
+        Toca cada tarjeta para descubrir una pista antes de hacer tu apuesta:
+      </p>
+
+      <div class="clues-grid">
+        <div class="clue-card" onclick="revealClue(this, '4 letras llenas de significado')">
+          <span class="clue-icon">🔤</span>
+          <div class="clue-title">Pista 1</div>
+          <div class="clue-text">Toca para ver</div>
+        </div>
+        <div class="clue-card" onclick="revealClue(this, 'Origen bíblico y clásico')">
+          <span class="clue-icon">📜</span>
+          <div class="clue-title">Pista 2</div>
+          <div class="clue-text">Toca para ver</div>
+        </div>
+        <div class="clue-card" onclick="revealClue(this, 'Empieza con vocal ✨')">
+          <span class="clue-icon">👶</span>
+          <div class="clue-title">Pista 3</div>
+          <div class="clue-text">Toca para ver</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Confirma tu asistencia y apuesta su nombre</h2>
+      <p style="text-align:center; color: var(--text-muted); font-size: 0.92rem; margin-bottom: 18px;">
+        ¿Qué nombre crees que tendrá nuestro bebé? Envíanos tu confirmación y tu apuesta directo por WhatsApp.
       </p>
 
       <form class="guess-form" onsubmit="sendRSVP(event)">
-        <input class="input-field" type="text" id="guestName" placeholder="Tu nombre (ej. Familia Pérez)" required />
-        <input class="input-field" type="text" id="nameGuess" placeholder="Tu apuesta de nombre para el bebé (opcional)" />
+        <div>
+          <label class="field-label" for="guestName">Tu nombre o familia *</label>
+          <input class="input-field" type="text" id="guestName" placeholder="Ej. Familia Pérez / Carlos" required />
+        </div>
+
+        <div>
+          <label class="field-label" for="attendance">¿Nos acompañas? *</label>
+          <select class="select-field" id="attendance">
+            <option value="¡Sí, ahí estaremos con mucho gusto!">¡Sí, ahí estaremos con mucho gusto!</option>
+            <option value="Confirmado (1 persona)">Confirmado (1 persona)</option>
+            <option value="Confirmado (2 personas)">Confirmado (2 personas)</option>
+            <option value="Confirmado (Familia completa)">Confirmado (Familia completa)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="nameGuess">¿Qué nombre crees que tendrá? 🤫</label>
+          <input class="input-field" type="text" id="nameGuess" placeholder="Escribe tu apuesta de nombre..." />
+        </div>
+
+        <div>
+          <label class="field-label" for="babyWish">Déjale un deseo o consejo al bebé (opcional)</label>
+          <textarea class="textarea-field" id="babyWish" placeholder="Escribe unas palabras bonitas para su llegada..."></textarea>
+        </div>
+
         <button class="btn btn-whatsapp" type="submit">
-          💬 Confirmar asistencia por WhatsApp
+          💬 Enviar confirmación y apuesta por WhatsApp
         </button>
       </form>
+
+      <div class="guesses-wall" id="guessesWall" style="display:none;">
+        <h3>Tus apuestas guardadas en este dispositivo</h3>
+        <div class="guess-chips" id="guessChips"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="gift-note">
+        <div style="font-size: 1.6rem; margin-bottom: 6px;">🎁💛</div>
+        <h2 style="font-size: 1.45rem; margin-bottom: 8px;">Un detalle con cariño</h2>
+        <p>
+          Lo más importante para nosotros es compartir este momento contigo. Si deseas tener un detalle con nuestro bebé, cualquier obsequio o muestra de cariño será recibido con el corazón.
+        </p>
+      </div>
     </section>
 
     <footer class="footer">
       Con todo nuestro cariño, <strong>Leo &amp; Miry</strong> 💛<br />
-      ¡Tu presencia es nuestro mejor regalo!
+      Sábado 19 de diciembre de 2026 • 2:30 p. m.
     </footer>
   </div>
 
@@ -446,6 +616,11 @@
     updateCountdown();
     setInterval(updateCountdown, 1000);
 
+    function revealClue(el, text) {
+      el.classList.add("revealed");
+      el.querySelector(".clue-text").textContent = text;
+    }
+
     function downloadQR() {
       const canvas = qrContainer.querySelector("canvas");
       const img = qrContainer.querySelector("img");
@@ -483,14 +658,43 @@
       URL.revokeObjectURL(url);
     }
 
+    function renderSavedGuesses() {
+      const saved = JSON.parse(localStorage.getItem("baby_guesses_lm") || "[]");
+      const wall = document.getElementById("guessesWall");
+      const chips = document.getElementById("guessChips");
+      if (!saved.length) {
+        wall.style.display = "none";
+        return;
+      }
+      wall.style.display = "block";
+      chips.innerHTML = saved.map(item => `<span class="chip">${item.guest}: "${item.guess}"</span>`).join("");
+    }
+
+    renderSavedGuesses();
+
     function sendRSVP(e) {
       e.preventDefault();
       const guest = document.getElementById("guestName").value.trim();
+      const attendance = document.getElementById("attendance").value;
       const guess = document.getElementById("nameGuess").value.trim();
-      let msg = `¡Hola Leo y Miry! Soy *${guest}* y confirmo con mucho gusto mi asistencia al Baby Shower el sábado 19 de diciembre a las 2:30 p. m. 🎉👶`;
+      const wish = document.getElementById("babyWish").value.trim();
+
       if (guess) {
-        msg += `\n\nMi apuesta para el nombre secreto del bebé es: *${guess}* 🤫✨`;
+        const saved = JSON.parse(localStorage.getItem("baby_guesses_lm") || "[]");
+        saved.push({ guest, guess });
+        localStorage.setItem("baby_guesses_lm", JSON.stringify(saved));
+        renderSavedGuesses();
       }
+
+      let msg = `¡Hola Leo y Miry! Soy *${guest}*.\n`;
+      msg += `📅 *Asistencia:* ${attendance} (Sábado 19 de diciembre, 2:30 p. m.) 🎉👶`;
+      if (guess) {
+        msg += `\n🤫 *Mi apuesta para el nombre secreto es:* ${guess}`;
+      }
+      if (wish) {
+        msg += `\n💛 *Mensaje para el bebé:* ${wish}`;
+      }
+
       const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
       window.open(waUrl, "_blank", "noopener");
     }
